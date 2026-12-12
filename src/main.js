@@ -46,32 +46,19 @@
     currentResult = window.OldMaidQuiz.analyze(input.value, {
       ignoreWhitespace: ignoreWhitespace.checked,
     });
-    const { inputCount, pairCount, remainingCount, resultText, ignoredCount } =
-      currentResult;
+    const { inputCount, pairCount, remainingCount, resultText, ignoredCount } = currentResult;
     const hasInput = inputCount > 0;
 
     document.getElementById('input-count').textContent = inputCount;
     document.getElementById('pair-count').textContent = pairCount;
     document.getElementById('remaining-count').textContent = remainingCount;
-    document.getElementById('ignored-count').textContent =
-      ignoredCount > 0
-        ? `空白・改行 ${ignoredCount}文字を除いて計算しています。`
-        : '';
+    document.getElementById('ignored-count').textContent = ignoredCount > 0 ? `空白・改行 ${ignoredCount}文字を除いて計算しています。` : '';
     const output = document.getElementById('remaining-text');
-    output.textContent = hasInput
-      ? remainingCount
-        ? resultText
-        : 'すべてペアになりました'
-      : '文字を入力してください';
+    output.textContent = hasInput ? (remainingCount ? resultText : 'すべてペアになりました') : '文字を入力してください';
     output.classList.toggle('is-message', !remainingCount);
-    document.getElementById('whitespace-note').hidden =
-      !remainingCount || !/^\s+$/u.test(resultText);
-    summary.textContent = hasInput
-      ? `${inputCount}文字から${pairCount}ペアを取り除き、${remainingCount}文字が残りました。`
-      : '';
-    shareText.value = hasInput
-      ? window.OldMaidQuiz.formatShareText(currentResult)
-      : '';
+    document.getElementById('whitespace-note').hidden = !remainingCount || !/^\s+$/u.test(resultText);
+    summary.textContent = hasInput ? `${inputCount}文字から${pairCount}ペアを取り除き、${remainingCount}文字が残りました。` : '';
+    shareText.value = hasInput ? window.OldMaidQuiz.formatShareText(currentResult) : '';
     copyButton.disabled = !hasInput || copying;
     clearButton.disabled = input.value.length === 0;
     status.textContent = '';
@@ -110,10 +97,8 @@
       fragment.append(row);
     }
     breakdownBody.replaceChildren(fragment);
-    document.getElementById('breakdown-table').hidden =
-      currentResult.inputCount === 0;
-    document.getElementById('breakdown-empty').hidden =
-      currentResult.inputCount > 0;
+    document.getElementById('breakdown-table').hidden = currentResult.inputCount === 0;
+    document.getElementById('breakdown-empty').hidden = currentResult.inputCount > 0;
   }
 
   async function copyResult() {
@@ -147,9 +132,7 @@
       copyButton.disabled = currentResult.inputCount === 0;
     }
     if (copiedRevision !== revision) return;
-    status.textContent = copied
-      ? 'コピーしました。'
-      : '自動コピーができませんでした。選択された結果を手動でコピーしてください。';
+    status.textContent = copied ? 'コピーしました。' : '自動コピーができませんでした。選択された結果を手動でコピーしてください。';
     status.classList.toggle('is-error', !copied);
   }
 })();

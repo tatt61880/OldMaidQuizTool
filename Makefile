@@ -1,6 +1,8 @@
-all: node_modules
+all: node_modules/.package-lock.json
 	npm test
 	npm run lint
 
-node_modules: package.json package-lock.json
+.PHONY: all
+
+node_modules/.package-lock.json: package.json package-lock.json
 	npm ci
