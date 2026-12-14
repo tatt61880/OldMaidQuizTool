@@ -161,13 +161,13 @@
         } catch {
           // この方法も使えなければ、選択状態のまま手動コピーを案内する。
         }
-        if (copied) previousFocus.focus({ preventScroll: true });
       }
     } finally {
       copying = false;
       copyButton.disabled = currentResult.inputCount === 0;
     }
     if (copiedRevision !== revision) return;
+    if (copied && document.activeElement === shareText) previousFocus?.focus({ preventScroll: true });
     status.textContent = copied ? 'コピーしました。' : '自動コピーができませんでした。選択された結果を手動でコピーしてください。';
     status.classList.toggle('is-error', !copied);
   }
