@@ -23,15 +23,32 @@
     return;
   }
 
-  input.addEventListener('input', update);
-  ignoreWhitespace.addEventListener('change', update);
-  clearButton.addEventListener('click', () => {
-    input.value = '';
+  const undoButton = document.getElementById('undo-input');
+  let previousInput = null;
+  function clearUndo() {
+    previousInput = null;
+    undoButton.hidden = true;
+  }
+  input.addEventListener('input', () => {
+    clearUndo();
     update();
-    input.focus();
   });
-  exampleButton.addEventListener('click', () => {
-    input.value = 'ばばぬき';
+  ignoreWhitespace.addEventListener('change', update);
+  function replaceInput(value) {
+    if (input.value !== value) {
+      previousInput = input.value;
+      undoButton.hidden = false;
+      input.value = value;
+      update();
+    }
+    input.focus();
+  }
+  clearButton.addEventListener('click', () => replaceInput(''));
+  exampleButton.addEventListener('click', () => replaceInput('ばばぬき'));
+  undoButton.addEventListener('click', () => {
+    if (previousInput === null) return;
+    input.value = previousInput;
+    clearUndo();
     update();
     input.focus();
   });
