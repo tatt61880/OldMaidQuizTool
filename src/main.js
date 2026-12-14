@@ -58,8 +58,6 @@
   });
   // 履歴移動時には pageshow の直後にフォームが復元されることがある。
   window.addEventListener('pageshow', () => setTimeout(update, 0));
-  update();
-
   function update() {
     revision++;
     currentResult = window.OldMaidQuiz.analyze(input.value, {
@@ -75,7 +73,12 @@
     const output = document.getElementById('remaining-text');
     output.textContent = hasInput ? (remainingCount ? resultText : 'すべてペアになりました') : '文字を入力してください';
     output.classList.toggle('is-message', !remainingCount);
-    document.getElementById('whitespace-note').hidden = !remainingCount || !/^\s+$/u.test(resultText);
+    const note = document.getElementById('whitespace-note');
+    note.hidden = !remainingCount || !invisibleCharacters.test(resultText);
+    if (!note.hidden)
+      note.textContent = /^\s+$/u.test(resultText)
+        ? '空白・改行だけが残っています。文字ごとの内訳で確認できます。'
+        : '見えにくい文字が残っています。文字ごとの内訳で確認できます。';
     summary.textContent = hasInput ? `${inputCount}文字から${pairCount}ペアを取り除き、${remainingCount}文字が残りました。` : '';
     shareText.value = hasInput ? window.OldMaidQuiz.formatShareText(currentResult) : '';
     copyButton.disabled = !hasInput || copying;
@@ -85,18 +88,30 @@
     if (breakdown.open) renderBreakdown();
   }
 
+  const characterNames = new Map([
+    [' ', '半角スペース'],
+    ['\u3000', '全角スペース'],
+    ['\n', '改行'],
+    ['\r', '改行'],
+    ['\r\n', '改行'],
+    ['\t', 'タブ'],
+    ['\u00a0', '改行しないスペース'],
+    ['\u200b', 'ゼロ幅スペース'],
+    ['\u200c', 'ゼロ幅非接合子'],
+    ['\u200d', 'ゼロ幅接合子'],
+    ['\u2060', '単語結合子'],
+    ['\ufeff', 'ゼロ幅改行なしスペース'],
+  ]);
+
+  const invisibleCharacters = /^[\p{White_Space}\p{Default_Ignorable_Code_Point}\p{Cc}\p{Cf}\p{M}]+$/u;
   function describeCharacter(character) {
-    const labels = new Map([
-      [' ', '半角スペース'],
-      ['\u3000', '全角スペース'],
-      ['\n', '改行'],
-      ['\r', '改行'],
-      ['\r\n', '改行'],
-      ['\t', 'タブ'],
-    ]);
-    if (labels.has(character)) return labels.get(character);
-    if (/^\s+$/u.test(character)) return '空白';
-    return character;
+    const name = characterNames.get(character);
+    const invisible = invisibleCharacters.test(character);
+    // 1文字ずつでは独立していても、残った2文字が国旗などになることがある。
+    const regional = /^\p{Regional_Indicator}$/u.test(character);
+    if (!name && !invisible && !regional) return character;
+    const points = Array.from(character, (c) => 'U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'));
+    return (name ?? (regional ? character : '不可視文字・結合文字')) + ' (' + points.join(' ') + ')';
   }
 
   function renderBreakdown() {
@@ -119,6 +134,8 @@
     document.getElementById('breakdown-table').hidden = currentResult.inputCount === 0;
     document.getElementById('breakdown-empty').hidden = currentResult.inputCount > 0;
   }
+
+  update();
 
   async function copyResult() {
     if (!shareText.value || copying) return;
