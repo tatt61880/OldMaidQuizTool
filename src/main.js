@@ -39,6 +39,8 @@
   breakdown.addEventListener('toggle', () => {
     if (breakdown.open) renderBreakdown();
   });
+  // 履歴移動時には pageshow の直後にフォームが復元されることがある。
+  window.addEventListener('pageshow', () => setTimeout(update, 0));
   update();
 
   function update() {
