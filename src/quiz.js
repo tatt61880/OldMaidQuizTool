@@ -5,7 +5,8 @@
 
   function analyze(input, { ignoreWhitespace = false } = {}) {
     segmenter ??= new Intl.Segmenter('ja', { granularity: 'grapheme' });
-    const characters = [];
+    let inputCount = 0;
+    const remaining = new Map();
     const counts = new Map();
     let ignoredCount = 0;
 
@@ -16,26 +17,21 @@
       }
       // 表示する文字は保ち、濁点などの等価な表現だけを照合時にそろえる。
       const key = segment.normalize('NFC');
-      const index = characters.length;
-      characters.push({ text: segment, key });
+      inputCount++;
       const entry = counts.get(key) ?? { character: segment, count: 0 };
       entry.count++;
-      entry.lastIndex = index;
       counts.set(key, entry);
+      // 偶数回でペアにし、奇数回で末尾に追加すると、最後の出現順と表記を保てる。
+      if (entry.count % 2 === 0) remaining.delete(key);
+      else remaining.set(key, segment);
     }
 
-    // 先頭からペアを取り除く元の処理と同じく、奇数回出る文字の最後を残す。
-    const remaining = characters.filter(({ key }, index) => {
-      const entry = counts.get(key);
-      return entry.count % 2 === 1 && entry.lastIndex === index;
-    });
-
     return {
-      inputCount: characters.length,
+      inputCount,
       ignoredCount,
-      remainingCount: remaining.length,
-      pairCount: (characters.length - remaining.length) / 2,
-      resultText: remaining.map(({ text }) => text).join(''),
+      remainingCount: remaining.size,
+      pairCount: (inputCount - remaining.size) / 2,
+      resultText: Array.from(remaining.values()).join(''),
       entries: Array.from(counts.values(), ({ character, count }) => ({
         character,
         count,
