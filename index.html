@@ -11,6 +11,7 @@
   <link rel="apple-touch-icon" sizes="152x152" href="./images/apple-touch-icon.png">
   <link rel="stylesheet" href="./css/main.css">
   <link rel="stylesheet" href="./css/page.css">
+  <script defer src="./src/header.js"></script>
   <script defer src="./src/quiz.js"></script>
   <script defer src="./src/main.js"></script>
 </head>
@@ -18,7 +19,8 @@
 <body>
   <main id="contents">
     <header class="page-header">
-      <h1 class="page-title"><span>ババ抜きワードクイズ</span> <span>支援ツール</span></h1>
+      <img src="./images/apple-touch-icon.png" width="40" height="40" alt="">
+      <h1><a class="page-title"><span>ババ抜きワードクイズ</span> <span>支援ツール</span></a></h1>
       <small id="version-info">v2026.11.01</small>
     </header>
     <p class="introduction">同じ文字を2つずつ取り除き、残った文字を調べます。</p>
@@ -129,8 +131,29 @@
       </ul>
     </details>
 
-    <footer>
-      入力した文字列はブラウザー内で処理されます。<a href="https://github.com/tatt61880/OldMaidQuizTool">GitHub</a>
+    <p class="privacy">入力した文字列はブラウザー内で処理されます。</p>
+    <footer aria-labelledby="author-heading">
+      <h2 class="author-heading" id="author-heading">このツールの作者</h2>
+      <div class="profile">
+        <img class="profile-icon" src="./images/tatt61880.png" width="100" height="100" alt="Tattアイコン">
+        <p class="profile-name">Tatt<wbr>（たっと）</p>
+        <dl class="profile-links">
+          <dt>X<span class="former-name">(Twitter)</span>:</dt>
+          <dd>
+            <a target="_blank" rel="me noopener noreferrer" href="https://twitter.com/tatt61880">@tatt61880</a>
+          </dd>
+          <dt>Bluesky:</dt>
+          <dd>
+            <a target="_blank" rel="me noopener noreferrer" href="https://bsky.app/profile/tatt61880.bsky.social"><span>@tatt61880.<wbr>bsky.social</span></a>
+          </dd>
+          <dt>GitHub:</dt>
+          <dd>
+            <a target="_blank" rel="me noopener noreferrer" href="https://github.com/tatt61880">tatt61880</a>
+            <a target="_blank" rel="noopener noreferrer" href="https://github.com/tatt61880/OldMaidQuizTool"><span>tatt61880/<wbr>OldMaidQuizTool</span></a>
+            <a target="_blank" rel="noopener noreferrer" href="https://tatt61880.github.io/">Pagesトップ</a>
+          </dd>
+        </dl>
+      </div>
     </footer>
   </main>
 </body>

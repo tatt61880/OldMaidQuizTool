@@ -48,8 +48,8 @@ button:disabled {
 }
 
 #contents {
-  width: min(100% - 32px, 680px);
-  padding: 38px 0 24px;
+  width: min(100%, 712px);
+  padding: 0 16px 24px;
   margin: 0 auto;
 }
 
@@ -318,11 +318,7 @@ th:first-child {
   margin-top: 8px;
 }
 
-footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  justify-content: space-between;
+.privacy {
   margin-top: 24px;
   font-size: 0.7rem;
   color: #526a70;
@@ -357,8 +353,7 @@ a {
 
 @media (width <= 480px) {
   #contents {
-    width: calc(100% - 24px);
-    padding-top: 24px;
+    padding-inline: 12px;
   }
 
   .panel {
