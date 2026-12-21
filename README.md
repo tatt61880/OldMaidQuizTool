@@ -18,6 +18,10 @@
 - 絵文字や結合文字はひとまとまりで数えます。ひらがなとカタカナ、全角と半角、大文字と小文字は区別します。
 - 「空白・改行を除く」をオンにすると、空白や改行は元の文字数にも含めません。「文字ごとの内訳」で出現数とペア数を確認できます。
 
+## 作者欄のロゴ
+
+[X](https://about.x.com/ja/who-we-are/brand-toolkit)、[Bluesky](https://bsky.social/about/support/icons)、[GitHub](https://brand.github.com/foundations/logo) のロゴの権利は各社に帰属します。
+
 ## 開発
 
 [index.html](index.html) を `Intl.Segmenter` 対応のブラウザで開いて動作を確認できます。ビルドは不要です。
