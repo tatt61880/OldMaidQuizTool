@@ -25,6 +25,7 @@ test('空文字とすべてがペアになる入力', () => {
     remainingCount: 0,
     pairCount: 0,
     resultText: '',
+    joinedCount: 0,
     entries: [],
   });
   const result = analyze('あいあい');
@@ -126,4 +127,23 @@ test('長い入力でも最後の余りを保つ', () => {
   assert.equal(result.resultText, 'うあ');
   assert.equal(result.inputCount, 100002);
   assert.equal(result.pairCount, 50000);
+});
+
+test('離れていた文字がつながっても残りの数を変えない', () => {
+  for (const input of ['🇯aa🇵', 'ｶ\n\nﾞ']) {
+    const result = analyze(input);
+    assert.equal(result.remainingCount, 2);
+    assert.equal(result.joinedCount, 1);
+    assert.equal(result.resultText, input === '🇯aa🇵' ? '🇯🇵' : 'ｶﾞ');
+    assert.equal(formatShareText(result), `#ババ抜きワードクイズ\n${result.resultText}(4)`);
+  }
+});
+
+test('空白を除いた後に文字が結合して見える場合も元の区切りを保つ', () => {
+  const result = analyze('🇯 🇵', { ignoreWhitespace: true });
+  assert.equal(result.inputCount, 2);
+  assert.equal(result.remainingCount, 2);
+  assert.equal(result.joinedCount, 1);
+  assert.equal(analyze('🇯🇵').joinedCount, 1);
+  assert.equal(analyze('あいあう').joinedCount, 2);
 });

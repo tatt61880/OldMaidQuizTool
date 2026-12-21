@@ -26,12 +26,21 @@
       else remaining.set(key, segment);
     }
 
+    const resultText = Array.from(remaining.values()).join('');
+    // 隣り合った文字が国旗の絵文字などにまとまる場合も、集計は元の区切りを使う。
+    let joinedCount = remaining.size;
+    if (joinedCount > 1 && resultText !== input) {
+      const segments = segmenter.segment(resultText)[Symbol.iterator]();
+      joinedCount = 0;
+      while (!segments.next().done) joinedCount++;
+    }
     return {
       inputCount,
       ignoredCount,
       remainingCount: remaining.size,
       pairCount: (inputCount - remaining.size) / 2,
-      resultText: Array.from(remaining.values()).join(''),
+      resultText,
+      joinedCount,
       entries: Array.from(counts.values(), ({ character, count }) => ({
         character,
         count,

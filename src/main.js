@@ -63,7 +63,7 @@
     currentResult = window.OldMaidQuiz.analyze(input.value, {
       ignoreWhitespace: ignoreWhitespace.checked,
     });
-    const { inputCount, pairCount, remainingCount, resultText, ignoredCount } = currentResult;
+    const { inputCount, pairCount, remainingCount, resultText, joinedCount, ignoredCount } = currentResult;
     const hasInput = inputCount > 0;
 
     document.getElementById('input-count').textContent = inputCount;
@@ -79,6 +79,10 @@
       note.textContent = /^\s+$/u.test(resultText)
         ? '空白・改行だけが残っています。文字ごとの内訳で確認できます。'
         : '見えにくい文字が残っています。文字ごとの内訳で確認できます。';
+    document.getElementById('joined-note').textContent =
+      joinedCount === remainingCount
+        ? ''
+        : `残った${remainingCount}文字をつなげて数え直すと${joinedCount}文字になります。元の区切りは「文字ごとの内訳」で確認できます。`;
     summary.textContent = hasInput ? `${inputCount}文字から${pairCount}ペアを取り除き、${remainingCount}文字が残りました。` : '';
     shareText.value = hasInput ? window.OldMaidQuiz.formatShareText(currentResult) : '';
     copyButton.disabled = !hasInput || copying;
