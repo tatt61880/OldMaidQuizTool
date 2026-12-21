@@ -53,41 +53,8 @@ button:disabled {
   margin: 0 auto;
 }
 
-.page-header {
-  margin-bottom: 24px;
-}
-
-.eyebrow {
-  margin: 0 0 8px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #40666d;
-  letter-spacing: 0.08em;
-}
-
-h1 {
-  margin: 0;
-  font-size: clamp(1.4rem, 4.5vw, 1.9rem);
-  line-height: 1.5;
-  letter-spacing: 0.02em;
-}
-
-h1 span {
-  display: inline-block;
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: #526a70;
-}
-
-#version-info {
-  display: inline-block;
-  font-size: 0.8rem;
-  font-weight: 400;
-  color: #526a70;
-}
-
 .introduction {
-  margin: 12px 0 0;
+  margin: 12px 0;
   font-size: 0.9rem;
   color: #526a70;
 }
