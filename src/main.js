@@ -104,10 +104,11 @@
     ['\u200c', 'ゼロ幅非接合子'],
     ['\u200d', 'ゼロ幅接合子'],
     ['\u2060', '単語結合子'],
+    ['\u2800', '点字の空白'],
     ['\ufeff', 'ゼロ幅改行なしスペース'],
   ]);
 
-  const invisibleCharacters = /^[\p{White_Space}\p{Default_Ignorable_Code_Point}\p{Cc}\p{Cf}\p{M}]+$/u;
+  const invisibleCharacters = /^[\u2800\p{White_Space}\p{Default_Ignorable_Code_Point}\p{Cc}\p{Cf}\p{M}]+$/u;
   function describeCharacter(character, hasVariant) {
     const name = characterNames.get(character);
     const invisible = invisibleCharacters.test(character);

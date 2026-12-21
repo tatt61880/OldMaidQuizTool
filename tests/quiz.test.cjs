@@ -164,3 +164,9 @@ test('単独の異体字や同じ表記のペアには補足を付けない', ()
   assert.equal(findVariants(result.entries).size, 0);
   assert.equal(result.resultText, '✈️');
 });
+
+test('点字の空白は通常の空白を除いた後にも残る', () => {
+  const result = analyze('あ\u2800あ', { ignoreWhitespace: true });
+  assert.equal(result.resultText, '\u2800');
+  assert.equal(result.remainingCount, 1);
+});
