@@ -50,11 +50,27 @@
     };
   }
 
+  // 異体字セレクターを除いたときだけ一致する行に限り、符号位置を併記する。
+  function findVariants(entries) {
+    const first = new Map();
+    const variants = new Set();
+    for (const { character } of entries) {
+      const base = character.replace(/\p{Variation_Selector}/gu, '').normalize('NFC');
+      if (first.has(base)) {
+        variants.add(first.get(base));
+        variants.add(character);
+      } else {
+        first.set(base, character);
+      }
+    }
+    return variants;
+  }
+
   function formatShareText(result) {
     return `#ババ抜きワードクイズ\n${result.resultText}(${result.inputCount})`;
   }
 
-  const api = { analyze, formatShareText };
+  const api = { analyze, findVariants, formatShareText };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   } else {

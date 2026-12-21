@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { analyze, formatShareText } = require('../src/quiz.js');
+const { analyze, findVariants, formatShareText } = require('../src/quiz.js');
 
 // 変更前の「前から一致する2文字を取り除く」処理を比較用に保つ。
 function originalResult(input) {
@@ -146,4 +146,21 @@ test('空白を除いた後に文字が結合して見える場合も元の区�
   assert.equal(result.joinedCount, 1);
   assert.equal(analyze('🇯🇵').joinedCount, 1);
   assert.equal(analyze('あいあう').joinedCount, 2);
+});
+
+test('異体字セレクターだけが違う場合は判定を保ち、内訳を区別する', () => {
+  for (const [a, b] of [['☕', '☕\ufe0f'], ['葛\u{e0100}', '葛\u{e0101}']]) {
+    const input = a + b + '✈️';
+    const result = analyze(input);
+    assert.deepEqual([...findVariants(result.entries)], [a, b]);
+    assert.equal(result.resultText, input);
+    assert.equal(result.remainingCount, 3);
+    assert.equal(formatShareText(result), `#ババ抜きワードクイズ\n${input}(3)`);
+  }
+});
+
+test('単独の異体字や同じ表記のペアには補足を付けない', () => {
+  const result = analyze('✈️☕️☕️がか\u3099');
+  assert.equal(findVariants(result.entries).size, 0);
+  assert.equal(result.resultText, '✈️');
 });

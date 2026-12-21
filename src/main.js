@@ -108,23 +108,24 @@
   ]);
 
   const invisibleCharacters = /^[\p{White_Space}\p{Default_Ignorable_Code_Point}\p{Cc}\p{Cf}\p{M}]+$/u;
-  function describeCharacter(character) {
+  function describeCharacter(character, hasVariant) {
     const name = characterNames.get(character);
     const invisible = invisibleCharacters.test(character);
     // 1文字ずつでは独立していても、残った2文字が国旗などになることがある。
     const regional = /^\p{Regional_Indicator}$/u.test(character);
-    if (!name && !invisible && !regional) return character;
+    if (!name && !invisible && !regional && !hasVariant) return character;
     const points = Array.from(character, (c) => 'U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'));
-    return (name ?? (regional ? character : '不可視文字・結合文字')) + ' (' + points.join(' ') + ')';
+    return (name ?? (invisible ? '不可視文字・結合文字' : character)) + ' (' + points.join(' ') + ')';
   }
 
   function renderBreakdown() {
     const fragment = document.createDocumentFragment();
+    const variants = window.OldMaidQuiz.findVariants(currentResult.entries);
     for (const entry of currentResult.entries) {
       const row = document.createElement('tr');
       const heading = document.createElement('th');
       heading.scope = 'row';
-      heading.textContent = describeCharacter(entry.character);
+      heading.textContent = describeCharacter(entry.character, variants.has(entry.character));
       row.append(heading);
       for (const value of [entry.count, entry.pairs, entry.remaining]) {
         const cell = document.createElement('td');
