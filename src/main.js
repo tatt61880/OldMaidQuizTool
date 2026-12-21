@@ -74,7 +74,8 @@
     output.textContent = hasInput ? (remainingCount ? resultText : 'すべてペアになりました') : '文字を入力してください';
     output.classList.toggle('is-message', !remainingCount);
     const note = document.getElementById('whitespace-note');
-    note.hidden = !remainingCount || !invisibleCharacters.test(resultText);
+    // 絵文字の一部（接合子など）を取り出さずに、元の文字の単位で調べる。
+    note.hidden = !currentResult.entries.some((entry) => entry.remaining && invisibleCharacters.test(entry.character));
     if (!note.hidden)
       note.textContent = /^\s+$/u.test(resultText)
         ? '空白・改行だけが残っています。文字ごとの内訳で確認できます。'
