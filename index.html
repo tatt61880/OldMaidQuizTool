@@ -14,6 +14,7 @@
   <script defer src="./src/header.js"></script>
   <script defer src="./src/quiz.js"></script>
   <script defer src="./src/main.js"></script>
+  <script defer src="./src/author.js"></script>
 </head>
 
 <body>
@@ -135,7 +136,9 @@
     <footer aria-labelledby="author-heading">
       <h2 class="author-heading" id="author-heading">このツールの作者</h2>
       <div class="profile">
-        <img class="profile-icon" src="./images/tatt61880.png" width="100" height="100" alt="Tattアイコン">
+        <button type="button" class="profile-icon" aria-label="Tattの隠し芸を再生" aria-haspopup="dialog" disabled>
+          <img src="./images/tatt61880.png" width="100" height="100" alt="">
+        </button>
         <p class="profile-name">Tatt<wbr>（たっと）</p>
         <ul class="profile-links">
           <li>
@@ -162,6 +165,10 @@
       </div>
     </footer>
   </main>
+
+  <dialog id="author-animation" aria-label="「たこ」「こま」「まっと」から「こ」と「ま」のペアを除くと、残るのは「たっと」">
+    <button type="button" aria-label="アニメーションを閉じる"><canvas aria-hidden="true"></canvas></button>
+  </dialog>
 </body>
 
 </html>

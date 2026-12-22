@@ -34,6 +34,13 @@ test('空文字とすべてがペアになる入力', () => {
   assert.equal(formatShareText(result), '#ババ抜きワードクイズ\n(4)');
 });
 
+test('「たこ」「こま」「まっと」から2組を除くと作者名が残る', () => {
+  const result = analyze('たこ' + 'こま' + 'まっと');
+  assert.equal(result.resultText, 'たっと');
+  assert.equal(result.pairCount, 2);
+  assert.deepEqual(result.entries.filter(entry => entry.pairs).map(entry => entry.character), ['こ', 'ま']);
+});
+
 test('奇数回出る文字は最後の位置に残る', () => {
   const result = analyze('ああいあ');
   assert.equal(result.resultText, 'いあ');
