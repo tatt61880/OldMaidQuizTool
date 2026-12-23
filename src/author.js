@@ -1,19 +1,20 @@
 (function () {
   'use strict';
 
-  const button = document.querySelector('.profile-icon');
-  const icon = button.querySelector('img');
+  const profile = document.querySelector('.profile-icon');
+  const icon = profile.querySelector('img');
   const stage = document.getElementById('author-animation');
   const canvas = stage.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   if (!stage.showModal || !ctx?.roundRect) return;
 
-  function enable() {
-    if (icon.naturalWidth === 400 && icon.naturalHeight === 400) button.disabled = false;
+  function whenLoaded(image, size, callback) {
+    function enable() {
+      if (image.naturalWidth === size && image.naturalHeight === size) callback();
+    }
+    if (image.complete) enable();
+    else image.addEventListener('load', enable, { once: true });
   }
-  if (icon.complete) enable();
-  else icon.addEventListener('load', enable, { once: true });
-  button.addEventListener('click', play);
 
   function ease(t) {
     const u = Math.min(1, Math.max(0, t));
@@ -66,14 +67,15 @@
     ctx.restore();
   }
 
-  function play(event) {
+  function play(event, image, scene) {
     if (stage.open) return;
-    const rect = icon.getBoundingClientRect();
+    const rect = image.getBoundingClientRect();
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const reduced = motion.matches;
     const controller = new AbortController();
     const { signal } = controller;
     stage.classList.toggle('from-pointer', event.detail > 0);
+    stage.setAttribute('aria-label', scene.label);
     stage.showModal();
     const { clientWidth: width, clientHeight: height } = canvas;
     const density = Math.min(window.devicePixelRatio, 3, 2560 / Math.max(width, height));
@@ -82,8 +84,14 @@
     const scale = Math.min(width / scene.width, height / scene.height, scene.zoom);
     const left = (width - scene.width * scale) / 2;
     const top = (height - scene.height * scale) / 2;
+    const origin = {
+      image,
+      x: (rect.left + rect.width / 2 - left) / scale,
+      bottom: (rect.bottom - top) / scale,
+      size: rect.width / scale,
+    };
     const start = performance.now();
-    icon.style.visibility = 'hidden';
+    image.style.visibility = 'hidden';
     stage.addEventListener('click', stop, { signal });
     stage.addEventListener('cancel', stop, { signal });
     stage.addEventListener(
@@ -120,26 +128,9 @@
       ctx.clearRect(0, 0, width + 1, height + 1);
       ctx.translate(left, top);
       ctx.scale(scale, scale);
-      ctx.save();
-      ctx.globalAlpha = amount;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      draw(t, amount);
-      ctx.restore();
-      if (amount < 1) {
-        // 開始時と終了時は作者欄のアイコンの位置と大きさに合わせる。
-        const end = t > scene.duration / 2;
-        const x = (rect.left + rect.width / 2 - left) / scale;
-        const y = (rect.bottom - top) / scale;
-        const cx = mix(x, 358, amount);
-        const bottom = mix(y, end ? 249 : 313, amount);
-        const size = mix(rect.width / scale, end ? 168 : 100, amount);
-        if (end) drawTatt(cx, bottom, size, amount);
-        else {
-          ctx.globalAlpha = 1 - amount;
-          ctx.drawImage(icon, cx - size / 2, bottom - size, size, size);
-        }
-      }
+      scene.draw(t, amount, origin);
       ctx.restore();
       frame = reduced ? setTimeout(stop, 1800) : requestAnimationFrame(tick);
     }
@@ -148,13 +139,41 @@
       if (reduced) clearTimeout(frame);
       else cancelAnimationFrame(frame);
       controller.abort();
-      icon.style.removeProperty('visibility');
+      image.style.removeProperty('visibility');
       stage.close();
       canvas.width = 0;
     }
   }
 
-  const scene = { width: 716, height: 474, zoom: 1.26, duration: 6.92, still: 5.73 };
+  const authorScene = {
+    width: 716,
+    height: 474,
+    zoom: 1.26,
+    duration: 6.92,
+    still: 5.73,
+    label: stage.getAttribute('aria-label'),
+    draw: drawAuthor,
+  };
+
+  function drawAuthor(t, amount, origin) {
+    ctx.save();
+    ctx.globalAlpha = amount;
+    draw(t, amount);
+    ctx.restore();
+    if (amount < 1) {
+      // 開始時と終了時は作者欄のアイコンの位置と大きさに合わせる。
+      const end = t > authorScene.duration / 2;
+      const cx = mix(origin.x, 358, amount);
+      const bottom = mix(origin.bottom, end ? 249 : 313, amount);
+      const size = mix(origin.size, end ? 168 : 100, amount);
+      if (end) drawTatt(cx, bottom, size, amount);
+      else {
+        ctx.globalAlpha = 1 - amount;
+        ctx.drawImage(icon, cx - size / 2, bottom - size, size, size);
+      }
+    }
+  }
+
   const mix = (a, b, u) => a + (b - a) * u;
   const step = (t, from, to) => ease((t - from) / (to - from));
   const ink = '#132e4a';
@@ -347,4 +366,97 @@
     pair(t - first, 'こ', 217, 299, 1, 57);
     pair(t - second, 'ま', 304.5, 299, 1.24, 53.5);
   }
+
+  // アイコンの黄色い「バ」の札。拡大しても文字と輪郭がぼやけないようパスで描く。
+  const ba = new Path2D(
+    'M-14 -21H-9Q-9 8 -28 26L-31 22Q-14 6 -14 -21 M7 -21H12Q14 6 27 21L23 25Q9 8 7 -21 M12 -23L15 -24L20 -16L17 -14Z M21 -25L24 -26L29 -18L26 -16Z',
+  );
+  function drawHeader(t, amount, origin) {
+    const size = mix(origin.size, 228, amount);
+    ctx.translate(mix(origin.x, 195, amount), mix(origin.bottom - origin.size / 2, 150, amount));
+    ctx.scale(size / 152, size / 152);
+    const open = step(t, 0.32, 0.85);
+    const align = step(t, 0.54, 0.87) * (1 - step(t, 2.8, 3.12));
+    const join = step(t, 1.08, 1.46);
+    const vanish = step(t, 1.56, 1.76);
+    const back = step(t, 2.92, 3.38);
+    const spread = step(t, 1.49, 2.2);
+    for (const dir of [-1, 1]) {
+      let x = mix(18.5, 61, open) * (1 - join);
+      let y = 37 * (1 - align);
+      let tilt = 0.11 * open * (1 - join);
+      let zoom = (1 + 0.12 * open + 0.14 * join) * (1 - vanish);
+      let flip = 1;
+      if (t > 1.87) {
+        // 画面の左右から一枚ずつ裏向きで戻り、表を向いてから元の位置に収まる。
+        const delay = dir > 0 ? 0.1 : 0;
+        const enter = step(t - delay, 1.87, 2.65);
+        x = mix(173, 61, enter) - 42.5 * back;
+        y -= 21 * Math.sin(enter * Math.PI);
+        tilt = 0.11 * (1 - back) - 0.44 * (1 - enter);
+        zoom = (1.12 - 0.12 * back) * step(enter, 0, 0.24);
+        flip = -Math.cos(Math.PI * step(enter, 0.62, 1));
+      }
+      if (!zoom) continue;
+      ctx.save();
+      ctx.translate(dir * x, dir * y - 7 * Math.sin(Math.PI * join));
+      ctx.rotate(dir * tilt);
+      ctx.scale(zoom * Math.abs(flip), zoom);
+      const lift = open * (1 - back);
+      if (lift) {
+        box(-42.5, -35 + 10 * lift, 85, 70, 14, '#15386018');
+        box(-42.5, -35 + 4 * lift, 85, 70, 14, '#ba8218');
+      }
+      box(-42.5, -35, 85, 70, 14, '#000');
+      if (flip < 0) {
+        box(-37.5, -30, 75, 60, 9, '#4174bf');
+        box(-33, -26, 66, 52, 6, '#a3c6fc');
+        box(-31, -24, 62, 48, 5, '#3368ae');
+        paint('M0 -16L14 0L0 16L-14 0Z', '#ffdf58');
+      } else {
+        box(-37.5, -30, 75, 60, 9, '#fff200');
+        ctx.fillStyle = '#000';
+        ctx.fill(ba);
+      }
+      ctx.restore();
+    }
+    if (amount < 1) {
+      ctx.globalAlpha = 1 - ease(amount / 0.75);
+      ctx.drawImage(origin.image, -76, -76, 152, 152);
+    }
+    if (spread > 0 && spread < 1) {
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4 + 0.18;
+        const r = 37 + 49 * spread;
+        sparkle(r * Math.cos(a), r * Math.sin(a), i % 2 ? 8 : 14, spread);
+      }
+    }
+  }
+
+  const headerScene = {
+    width: 390,
+    height: 300,
+    zoom: 1.6,
+    duration: 3.8,
+    still: 0.96,
+    label: '2枚の「バ」の札が重なって消え、左右から戻ってきます',
+    draw: drawHeader,
+  };
+
+  whenLoaded(icon, 400, () => {
+    profile.disabled = false;
+    profile.addEventListener('click', (event) => play(event, icon, authorScene));
+  });
+
+  const headerIcon = document.querySelector('.page-header img');
+  whenLoaded(headerIcon, 152, () => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'header-icon';
+    button.setAttribute('aria-label', '「バ」のペアのアニメーションを再生');
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.addEventListener('click', (event) => play(event, headerIcon, headerScene));
+    headerIcon.replaceWith(button);
+    button.append(headerIcon);
+  });
 })();
