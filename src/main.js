@@ -29,7 +29,8 @@
     previousInput = null;
     undoButton.hidden = true;
   }
-  input.addEventListener('input', () => {
+  input.addEventListener('input', (event) => {
+    if (previousInput !== null && event.inputType === 'historyUndo') return undoReplacement();
     clearUndo();
     update();
   });
@@ -45,12 +46,26 @@
   }
   clearButton.addEventListener('click', () => replaceInput(''));
   exampleButton.addEventListener('click', () => replaceInput('ばばぬき'));
-  undoButton.addEventListener('click', () => {
+  function undoReplacement() {
     if (previousInput === null) return;
     input.value = previousInput;
     clearUndo();
     update();
     input.focus();
+  }
+
+  // ボタンで置き換えた直後の1回だけ、入力欄の取り消し操作でも元の文字列を復元する。
+  undoButton.addEventListener('click', undoReplacement);
+  input.addEventListener('keydown', (event) => {
+    if (previousInput === null || event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey) return;
+    if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'z') return;
+    event.preventDefault();
+    undoReplacement();
+  });
+  input.addEventListener('beforeinput', (event) => {
+    if (previousInput === null || event.inputType !== 'historyUndo' || !event.cancelable || event.defaultPrevented) return;
+    event.preventDefault();
+    undoReplacement();
   });
   copyButton.addEventListener('click', copyResult);
   breakdown.addEventListener('toggle', () => {
