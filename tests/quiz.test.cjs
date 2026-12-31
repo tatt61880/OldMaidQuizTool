@@ -11,8 +11,7 @@ function originalResult(input) {
     if (j === -1) {
       i++;
     } else {
-      result =
-        result.slice(0, i) + result.slice(i + 1, j) + result.slice(j + 1);
+      result = result.slice(0, i) + result.slice(i + 1, j) + result.slice(j + 1);
     }
   }
   return result;
@@ -38,7 +37,10 @@ test('「たこ」「こま」「まっと」から2組を除くと作者名が�
   const result = analyze('たこ' + 'こま' + 'まっと');
   assert.equal(result.resultText, 'たっと');
   assert.equal(result.pairCount, 2);
-  assert.deepEqual(result.entries.filter(entry => entry.pairs).map(entry => entry.character), ['こ', 'ま']);
+  assert.deepEqual(
+    result.entries.filter((entry) => entry.pairs).map((entry) => entry.character),
+    ['こ', 'ま'],
+  );
 });
 
 test('奇数回出る文字は最後の位置に残る', () => {
@@ -59,14 +61,9 @@ test('3種類・最大8文字の全9841通りで元の処理と一致する', ()
     for (const input of inputs) {
       const result = analyze(input);
       assert.equal(result.resultText, originalResult(input), input);
-      assert.equal(
-        result.inputCount,
-        result.pairCount * 2 + result.remainingCount
-      );
+      assert.equal(result.inputCount, result.pairCount * 2 + result.remainingCount);
     }
-    inputs = inputs.flatMap((input) =>
-      ['あ', 'い', 'う'].map((c) => input + c)
-    );
+    inputs = inputs.flatMap((input) => ['あ', 'い', 'う'].map((c) => input + c));
   }
 });
 
@@ -119,14 +116,8 @@ test('空白だけの入力とCRLFを処理する', () => {
 });
 
 test('コピー形式を維持し、記号はテキストのまま扱う', () => {
-  assert.equal(
-    formatShareText(analyze('ばばぬき')),
-    '#ババ抜きワードクイズ\nぬき(4)'
-  );
-  assert.equal(
-    formatShareText(analyze('<>&')),
-    '#ババ抜きワードクイズ\n<>&(3)'
-  );
+  assert.equal(formatShareText(analyze('ばばぬき')), '#ババ抜きワードクイズ\nぬき(4)');
+  assert.equal(formatShareText(analyze('<>&')), '#ババ抜きワードクイズ\n<>&(3)');
 });
 
 test('長い入力でも最後の余りを保つ', () => {
@@ -156,7 +147,10 @@ test('空白を除いた後に文字が結合して見える場合も元の区�
 });
 
 test('異体字セレクターだけが違う場合は判定を保ち、内訳を区別する', () => {
-  for (const [a, b] of [['☕', '☕\ufe0f'], ['葛\u{e0100}', '葛\u{e0101}']]) {
+  for (const [a, b] of [
+    ['☕', '☕\ufe0f'],
+    ['葛\u{e0100}', '葛\u{e0101}'],
+  ]) {
     const input = a + b + '✈️';
     const result = analyze(input);
     assert.deepEqual([...findVariants(result.entries)], [a, b]);
