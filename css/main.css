@@ -16,10 +16,6 @@
   display: none !important;
 }
 
-body {
-  margin: 0;
-}
-
 button,
 textarea,
 input {
@@ -49,8 +45,11 @@ button:disabled {
 
 #contents {
   width: min(100%, 712px);
-  padding: 0 16px 24px;
   margin: 0 auto;
+}
+
+main {
+  padding: 0 16px 24px;
 }
 
 .introduction {
@@ -352,7 +351,7 @@ a {
 }
 
 @media (width <= 480px) {
-  #contents {
+  main {
     padding-inline: 12px;
   }
 

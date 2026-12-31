@@ -16,7 +16,6 @@ html:has(header :focus) {
   gap: 6px;
   align-items: center;
   padding: 1px 6px 1px 1px;
-  margin-inline: -16px;
   color: #000055;
   touch-action: manipulation;
   background-color: #c0cbff;
@@ -282,11 +281,5 @@ a[target='_blank']::after {
   .page-header h1 {
     font-size: clamp(1rem, 4.5vw, 1.125rem);
     line-height: 1.1;
-  }
-}
-
-@media (width <= 480px) {
-  .page-header {
-    margin-inline: -12px;
   }
 }
