@@ -49,12 +49,13 @@ button:disabled {
   background-color: #ffffff;
 }
 
-main {
-  padding: 0 16px 24px;
+main > :not(footer, noscript),
+noscript > p {
+  margin-inline: 16px;
 }
 
 .introduction {
-  margin: 12px 0;
+  margin-block: 12px;
   font-size: 0.9rem;
   color: #526a70;
 }
@@ -352,8 +353,9 @@ a {
 }
 
 @media (width <= 480px) {
-  main {
-    padding-inline: 12px;
+  main > :not(footer, noscript),
+  noscript > p {
+    margin-inline: 12px;
   }
 
   .panel {
