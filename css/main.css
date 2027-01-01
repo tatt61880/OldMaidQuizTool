@@ -46,6 +46,7 @@ button:disabled {
 #contents {
   width: min(100%, 712px);
   margin: 0 auto;
+  background-color: #ffffff;
 }
 
 main {
